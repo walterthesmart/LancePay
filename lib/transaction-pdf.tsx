@@ -1,6 +1,6 @@
 
-import { Document, Page, Text, View, StyleSheet, Image } from '@react-pdf/renderer'
-import { formatCurrency, formatNaira } from './utils'
+import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
+import { formatCurrency } from './utils'
 
 const styles = StyleSheet.create({
     page: {
@@ -35,6 +35,37 @@ const styles = StyleSheet.create({
     reportSubtitle: {
         fontSize: 10,
         color: '#6b7280',
+    },
+    filtersSection: {
+        marginBottom: 16,
+        backgroundColor: '#f0f4ff',
+        padding: 12,
+        borderRadius: 6,
+        borderWidth: 1,
+        borderColor: '#c7d2fe',
+    },
+    filtersTitle: {
+        fontSize: 10,
+        fontWeight: 'bold',
+        color: '#4338ca',
+        marginBottom: 6,
+    },
+    filtersGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+    },
+    filterItem: {
+        width: '50%',
+        marginBottom: 4,
+    },
+    filterLabel: {
+        fontSize: 7,
+        color: '#6b7280',
+        textTransform: 'uppercase',
+    },
+    filterValue: {
+        fontSize: 9,
+        color: '#111827',
     },
     summarySection: {
         flexDirection: 'row',
@@ -110,6 +141,13 @@ export interface TransactionExportData {
         name: string
         email: string
     }
+    /** Optional applied-filter summary to render in the PDF header. */
+    filters?: {
+        types: string
+        statuses: string
+        amountRange: string
+        currencies: string
+    }
     summary: {
         totalIncoming: number
         totalOutgoing: number
@@ -128,6 +166,13 @@ export interface TransactionExportData {
 }
 
 export const TransactionHistoryPDF = ({ data }: { data: TransactionExportData }) => {
+    const hasActiveFilters =
+        data.filters &&
+        (data.filters.types !== 'All' ||
+            data.filters.statuses !== 'All' ||
+            data.filters.amountRange !== 'All' ||
+            data.filters.currencies !== 'All')
+
     return (
         <Document>
             <Page size="A4" style={styles.page}>
@@ -143,6 +188,31 @@ export const TransactionHistoryPDF = ({ data }: { data: TransactionExportData })
                         <Text style={[styles.reportSubtitle, { marginTop: 4 }]}>{data.dateRange}</Text>
                     </View>
                 </View>
+
+                {/* Applied Filters (only shown when non-default filters are active) */}
+                {hasActiveFilters && data.filters && (
+                    <View style={styles.filtersSection}>
+                        <Text style={styles.filtersTitle}>Applied Filters</Text>
+                        <View style={styles.filtersGrid}>
+                            <View style={styles.filterItem}>
+                                <Text style={styles.filterLabel}>Types</Text>
+                                <Text style={styles.filterValue}>{data.filters.types}</Text>
+                            </View>
+                            <View style={styles.filterItem}>
+                                <Text style={styles.filterLabel}>Statuses</Text>
+                                <Text style={styles.filterValue}>{data.filters.statuses}</Text>
+                            </View>
+                            <View style={styles.filterItem}>
+                                <Text style={styles.filterLabel}>Amount Range</Text>
+                                <Text style={styles.filterValue}>{data.filters.amountRange}</Text>
+                            </View>
+                            <View style={styles.filterItem}>
+                                <Text style={styles.filterLabel}>Currencies</Text>
+                                <Text style={styles.filterValue}>{data.filters.currencies}</Text>
+                            </View>
+                        </View>
+                    </View>
+                )}
 
                 {/* Summary */}
                 <View style={styles.summarySection}>
